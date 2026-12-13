@@ -127,6 +127,26 @@ class TestMeasurementsCommand(unittest.TestCase):
         self.assertEqual(cmd.arguments.field, ["id", "type", "description", "status"])
 
     @mock.patch("{}.MeasurementRequest".format(COMMAND_MODULE))
+    def test_long_measurement_ids(self, mock_request):
+        ids = [76522288, 76522289, 123456789]
+        measurements = FakeGen()
+        measurements.data = [
+            row._replace(id=pk) for row, pk in zip(measurements.data, ids)
+        ]
+        measurements.total_count = len(ids)
+        mock_request.return_value = measurements
+
+        cmd = Command()
+        with capture_sys_output() as (stdout, stderr):
+            cmd.init_args(["--no-header"])
+            cmd.run()
+
+        lines = stdout.getvalue().splitlines()
+        self.assertEqual([line.split()[0] for line in lines], list(map(str, ids)))
+        self.assertEqual(len({line.index("ping") for line in lines}), 1)
+        self.assertEqual({len(line) for line in lines}, {80})
+
+    @mock.patch("{}.MeasurementRequest".format(COMMAND_MODULE))
     def test_get_line_items(self, mock_request):
 
         mock_request.return_value = FakeGen()
