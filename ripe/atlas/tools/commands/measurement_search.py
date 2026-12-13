@@ -134,10 +134,20 @@ class Command(BaseCommand):
 
         rows = [self._get_row(m) for m in truncated_measurements]
 
+        columns = {key: self.COLUMNS[key].copy() for key in self.arguments.field}
+        if rows and "id" in columns and self.arguments.format == "pretty":
+            # Keep IDs intact and use description space to preserve the table width.
+            longest = max(len(str(row["values"]["id"])) for row in rows)
+            extra = max(0, longest - columns["id"]["width"])
+            columns["id"]["width"] += extra
+            if "description" in columns:
+                width = columns["description"]["width"]
+                columns["description"]["width"] = max(len("description"), width - extra)
+
         for line in renderer(
             rows=rows,
             total_count=measurements.total_count,
-            columns=dict((c, self.COLUMNS[c]) for c in self.arguments.field),
+            columns=columns,
             filters=filters,
             arguments=self.arguments,
         ):

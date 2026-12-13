@@ -1,5 +1,9 @@
 Release History
 ===============
+Unreleased
+----------
+- Show full measurement IDs in ``measurement-search`` tables (#246)
+
 3.4.1 (release 2026-10-22)
 --------------------------
 - Add explicit ``certifi>=2026.10.19``
