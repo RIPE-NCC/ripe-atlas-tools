@@ -109,9 +109,9 @@ class SaganSet(object):
             if hasattr(line, "strip"):
                 line = line.strip()
 
-            # Break out when there's nothing left
+            # Blank lines are not necessarily the end of the input.
             if not line:
-                break
+                continue
 
             try:
                 sagan = Result.get(
