@@ -1,5 +1,9 @@
 Release History
 ===============
+Unreleased
+----------
+- Fix blank lines truncating report results and handle empty input files.
+
 3.4.1 (release 2026-10-22)
 --------------------------
 - Add explicit ``certifi>=2026.10.19``

@@ -249,14 +249,22 @@ class Command(BaseCommand):
         # Pop the first line off the source stack.  This may very well be a Very
         # Large String and cause a memory explosion, but we like to let our
         # users shoot themselves in the foot.
-        sample = next(self.file)
+        sample = next((line for line in self.file if line.strip()), None)
+        if sample is None:
+            if using_regular_file:
+                self.file.close()
+            raise RipeAtlasToolsException("There aren't any results in the input.")
 
         # Re-attach the line back onto the iterable so we don't lose anything
         results = itertools.chain([sample], self.file)
 
         # In the case of the Very Large String, we parse out the JSON here
-        if sample.startswith("["):
+        if sample.lstrip().startswith("["):
             results = json.loads("".join(results))
+            if not results:
+                if using_regular_file:
+                    self.file.close()
+                raise RipeAtlasToolsException("There aren't any results in the input.")
             sample = results[0]  # Reassign sample to an actual result
 
         return results, sample
